@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>wishes</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --sky-1: #0f1252;
+            --sky-2: #243f8f;
+            --sky-3: #7b1f6b;
+            --gold: #ffd86e;
+            --pink: #ff5f9e;
+            --cyan: #41f0ff;
+        }
+
+        body {
+            font-family: 'Trebuchet MS', 'Segoe UI', sans-serif;
+            overflow: hidden;
+            min-height: 100vh;
+            background: radial-gradient(circle at 15% 15%, #4c6fff 0%, transparent 35%),
+                        radial-gradient(circle at 85% 20%, #ff3b91 0%, transparent 30%),
+                        radial-gradient(circle at 40% 80%, #28d6ff 0%, transparent 28%),
+                        linear-gradient(130deg, var(--sky-1), var(--sky-2) 55%, var(--sky-3));
+        }
+
+        .fireworks-container {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .firework {
+            position: absolute;
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            pointer-events: none;
+        }
+
+        .firework.rocket {
+            width: 3px;
+            height: 12px;
+            border-radius: 6px;
+            background: linear-gradient(to bottom, #ffffff, transparent);
+        }
+
+        .form-container,
+        .reveal-scene {
+            position: fixed;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 5;
+        }
+
+        .form-box {
+            width: min(520px, 92vw);
+            padding: 46px 36px;
+            border-radius: 24px;
+            text-align: center;
+            background: linear-gradient(145deg, rgba(255, 255, 255, 0.25), rgba(255, 255, 255, 0.08));
+            border: 2px solid rgba(255, 255, 255, 0.4);
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+            backdrop-filter: blur(10px);
+            animation: riseIn 0.8s ease;
+        }
+
+        .form-box h1 {
+            color: #ffffff;
+            font-size: clamp(2rem, 5vw, 2.8rem);
+            letter-spacing: 0.5px;
+            text-shadow: 0 8px 18px rgba(0, 0, 0, 0.35);
+            margin-bottom: 12px;
+        }
+
+        .form-box p {
+            color: #f2f5ff;
+            font-size: 1.08rem;
+            margin-bottom: 26px;
+            opacity: 0.95;
+        }
+
+        .input-group {
+            margin-bottom: 18px;
+        }
+
+        .input-group input {
+            width: 100%;
+            border: 2px solid rgba(255, 255, 255, 0.6);
+            border-radius: 14px;
+            padding: 14px 16px;
+            font-size: 1.02rem;
+            color: #1f285e;
+            background: #ffffff;
+            transition: 0.3s ease;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: var(--cyan);
+            box-shadow: 0 0 0 4px rgba(65, 240, 255, 0.3);
+            transform: translateY(-1px);
+        }
+
+        .submit-btn,
+        .action-btn {
+            width: 100%;
+            border: none;
+            border-radius: 14px;
+            padding: 13px 18px;
+            font-size: 1.04rem;
+            font-weight: 700;
+            color: #fff;
+            cursor: pointer;
+            background: linear-gradient(120deg, var(--pink), #ff7a59, var(--gold));
+            box-shadow: 0 12px 24px rgba(255, 95, 158, 0.35);
+            transition: 0.25s ease;
+        }
+
+        .submit-btn:hover,
+        .action-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 16px 26px rgba(255, 95, 158, 0.45);
+        }
+
+        .reveal-scene {
+            display: none;
+            z-index: 8;
+        }
+
+        .reveal-scene.show {
+            display: flex;
+            animation: fadeIn 0.4s ease;
+            align-items: flex-end;
+            justify-content: center;
+            padding-bottom: 0;
+        }
+
+        .envelope-wrap {
+            --letter-rise: -45px;
+            width: 100%;
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+            perspective: 1200px;
+            min-height: 100vh;
+            padding-bottom: 12px;
+        }
+
+        .envelope-wrap.long-message {
+            --letter-rise: -68px;
+        }
+
+        .stamp-punch {
+            position: absolute;
+            top: auto;
+            bottom: 28px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 150px;
+            height: 58px;
+            border-radius: 16px;
+            border: 2px solid rgba(255, 255, 255, 0.75);
+            background: linear-gradient(135deg, #fff7d1 0%, #ffc15a 48%, #ff8e5a 100%);
+            color: #4a2a64;
+            font-weight: 800;
+            letter-spacing: 1.2px;
+            cursor: pointer;
+            z-index: 20;
+            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.3);
+            animation: stampHover 1.4s ease-in-out infinite;
+        }
+
+        .stamp-punch::after {
+            content: "STAMP PUNCH";
+            position: absolute;
+            top: 18px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.76rem;
+            font-weight: 800;
+            color: #4a2a64;
+            white-space: nowrap;
+        }
+
+        .stamp-punch::before {
+            content: "";
+            position: absolute;
+            width: 70px;
+            height: 16px;
+            left: 50%;
+            top: -14px;
+            transform: translateX(-50%);
+            border-radius: 99px;
+            background: linear-gradient(90deg, #662d91, #8f48d8);
+            box-shadow: 0 8px 12px rgba(0, 0, 0, 0.25);
+        }
+
+        .punch-mark {
+            position: absolute;
+            left: 50%;
+            bottom: 46px;
+            transform: translateX(-50%) scale(0.4);
+            width: 112px;
+            height: 112px;
+            border-radius: 50%;
+            border: 6px solid #e6dcc5;
+            background: radial-gradient(circle, #f4eddc 0%, #ece2cb 70%, #ddd1b7 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            z-index: 17;
+            box-shadow: 0 10px 22px rgba(0, 0, 0, 0.22), inset 0 2px 0 rgba(255, 255, 255, 0.6), inset 0 -6px 10px rgba(0, 0, 0, 0.12);
+            pointer-events: none;
+        }
+
+        .punch-mark img {
+            width: 82px;
+            height: 62px;
+            object-fit: contain;
+            transform: rotate(-10deg);
+            filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.3));
+        }
+
+        .envelope {
+            width: min(640px, 92vw);
+            height: 420px;
+            position: relative;
+        }
+
+        .envelope-back,
+        .envelope-front,
+        .envelope-flap {
+            position: absolute;
+            inset: 0;
+            border-radius: 18px;
+        }
+
+        .envelope-back {
+            background: linear-gradient(160deg, #f6d6a6 0%, #f2b56a 100%);
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.35);
+        }
+
+        .envelope-front {
+            clip-path: polygon(0 100%, 50% 56%, 100% 100%);
+            background: linear-gradient(160deg, #f5c784 0%, #e59345 100%);
+            z-index: 14;
+        }
+
+        .envelope-flap {
+            height: 210px;
+            transform-origin: top center;
+            clip-path: polygon(0 0, 50% 100%, 100% 0);
+            background: linear-gradient(160deg, #ffe4b9 0%, #f7be73 100%);
+            z-index: 15;
+            transition: transform 0.9s ease;
+            box-shadow: 0 8px 18px rgba(0, 0, 0, 0.16);
+        }
+
+        .wish-letter {
+            position: absolute;
+            left: 50%;
+            bottom: 104px;
+            width: min(620px, 90vw);
+            min-height: 260px;
+            transform: translateX(-50%) translateY(140px);
+            opacity: 0;
+            border-radius: 18px;
+            padding: 20px;
+            text-align: center;
+            color: #fff;
+            background: linear-gradient(145deg, #ff4d97, #6d66ff 55%, #1ec8ff);
+            box-shadow: 0 25px 55px rgba(0, 0, 0, 0.35);
+            transition: transform 1s ease, opacity 1s ease;
+            z-index: 13;
+        }
+
+        .celebration-emoji {
+            font-size: clamp(2.2rem, 5vw, 3.2rem);
+            line-height: 1.25;
+            text-shadow: 0 8px 18px rgba(0, 0, 0, 0.35), 0 0 16px rgba(255, 255, 255, 0.35);
+            animation: bounce 1.6s ease-in-out infinite;
+        }
+
+        .birthday-title {
+            margin-top: 8px;
+            font-size: clamp(2rem, 6vw, 3.1rem);
+            text-shadow: 0 8px 18px rgba(0, 0, 0, 0.35);
+        }
+
+        .name-display {
+            margin: 8px 0 10px;
+            color: #ffe670;
+            font-size: clamp(2.1rem, 7vw, 3.4rem);
+            font-weight: 800;
+            text-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+        }
+
+        .quote-text {
+            margin: 10px 0 16px;
+            color: #f9fbff;
+            font-size: clamp(0.92rem, 2.2vw, 1.08rem);
+            line-height: 1.45;
+            white-space: pre-line;
+        }
+
+        .action-btn {
+            width: auto;
+            min-width: 220px;
+        }
+
+        .envelope-wrap.opened .stamp-punch {
+            transform: translateX(-50%) translateY(26px) scale(0.96);
+            opacity: 0.25;
+            pointer-events: none;
+            transition: transform 0.25s ease, opacity 0.25s ease;
+        }
+
+        .envelope-wrap.punched .punch-mark {
+            opacity: 1;
+            transform: translateX(-50%) scale(1) rotate(-8deg);
+            transition: transform 0.28s ease, opacity 0.28s ease;
+        }
+
+        .envelope-wrap.opened .envelope-flap {
+            transform: rotateX(178deg);
+            z-index: 11;
+        }
+
+        .envelope-wrap.opened .wish-letter {
+            transform: translateX(-50%) translateY(var(--letter-rise));
+            opacity: 1;
+            z-index: 16;
+        }
+
+        .confetti {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            z-index: 21;
+            pointer-events: none;
+            animation: confettiFall 3s ease-out forwards;
+        }
+
+        .confetti.red { background: #ff6b6b; }
+        .confetti.blue { background: #4ecdc4; }
+        .confetti.pink { background: #ff69b4; }
+        .confetti.green { background: #95e1d3; }
+
+        @keyframes riseIn {
+            from { opacity: 0; transform: translateY(36px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes stampHover {
+            0%, 100% { transform: translateX(-50%) translateY(0); }
+            50% { transform: translateX(-50%) translateY(-4px); }
+        }
+
+        @keyframes stampPunch {
+            0% { transform: translateX(-50%) translateY(0) scale(1); }
+            45% { transform: translateX(-50%) translateY(34px) scale(0.97); }
+            100% { transform: translateX(-50%) translateY(0) scale(1); }
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        @keyframes confettiFall {
+            to {
+                transform: translateY(100vh) rotate(720deg);
+                opacity: 0;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .form-box {
+                padding: 36px 22px;
+            }
+
+            .envelope-wrap {
+                min-height: 100vh;
+                align-items: flex-end;
+                padding-bottom: 8px;
+            }
+
+            .envelope-wrap.long-message {
+                --letter-rise: -52px;
+            }
+
+            .envelope {
+                height: 330px;
+            }
+
+            .wish-letter {
+                min-height: 220px;
+                bottom: 90px;
+                padding: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="fireworks-container" id="fireworksContainer"></div>
+
+    <div class="form-container" id="formContainer">
+        <div class="form-box">
+            <h1>Tell Me Your Name</h1>
+            <p>Just one small step, then your surprise appears.</p>
+            <form id="wishesForm">
+                <div class="input-group">
+                    <input id="nameInput" type="text" placeholder="Enter your name" required autocomplete="off">
+                </div>
+                <button type="submit" class="submit-btn">Continue</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="reveal-scene" id="revealScene">
+        <div class="envelope-wrap" id="envelopeWrap">
+            <button class="stamp-punch" id="stampPunch" aria-label="Punch stamp"></button>
+            <div class="envelope">
+                <div class="envelope-back"></div>
+                <div class="punch-mark" id="punchMark">
+                    <img src="assets/whistle.svg" alt="Whistle stamp">
+                </div>
+                <div class="wish-letter" id="wishLetter">
+                    <div class="celebration-emoji">🎉 🥳 🎊 ✨</div>
+                    <h1 class="birthday-title" id="wishTitle">Happy Birthday!</h1>
+                    <div class="name-display" id="displayName"></div>
+                    <div class="quote-text" id="quoteDisplay"></div>
+                    <div class="celebration-emoji">🎂 🌟 🎁 💫</div>
+                    <button class="action-btn" onclick="takeScreenshot()">Download Screenshot</button>
+                </div>
+                <div class="envelope-flap"></div>
+                <div class="envelope-front"></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+    <script>
+        const allowedBirthdayNames = new Set(['keerthi', 'keerthana', 'keerthu']);
+
+        const specialBirthdayBase =
+            "Wishing you a birthday, Keerthu, so sweet and full of love,\n" +
+            "That it melts away every worry and lights up your heart.\n" +
+            "You have a way of melting hearts just by being you,\n" +
+            "And I hope this year brings you happiness, deep and comforting.\n" +
+            "Happy Birthday, Keerthuma, may your day be truly beautiful,\n" +
+            "As beautiful as the smile you bring to others.";
+
+        const whistleFallback =
+            "\u201cWith just a puff of air, a whistle can guide, warn, or call.\u201d\n" +
+            "\u201cA whistle proves that even the smallest sound can carry the strongest intent.\u201d\n" +
+            "Take a correct decision";
+
+        let opened = false;
+
+        function buildSimilarLine(name) {
+            return (
+                name + ", your gentle heart melts worries away,\n" +
+                "and may this year hold peace, love, and comforting joy for you."
+            );
+        }
+
+        function createFireworks() {
+            const container = document.getElementById('fireworksContainer');
+            const colors = ['#ffd86e', '#ff6b6b', '#4ecdc4', '#95e1d3', '#87ceeb', '#ff5f9e'];
+
+            for (let i = 0; i < 14; i++) {
+                setTimeout(() => {
+                    const rocket = document.createElement('div');
+                    rocket.className = 'firework rocket';
+                    const startX = Math.random() * window.innerWidth;
+                    const startY = window.innerHeight + 10;
+                    const endX = startX + (Math.random() - 0.5) * 220;
+                    const endY = Math.random() * (window.innerHeight * 0.45);
+
+                    rocket.style.left = startX + 'px';
+                    rocket.style.top = startY + 'px';
+                    rocket.style.background = colors[Math.floor(Math.random() * colors.length)];
+                    container.appendChild(rocket);
+
+                    let progress = 0;
+                    const interval = setInterval(() => {
+                        progress += 0.06;
+                        if (progress >= 1) {
+                            clearInterval(interval);
+                            rocket.remove();
+                            createBurst(endX, endY, colors);
+                        } else {
+                            rocket.style.left = startX + (endX - startX) * progress + 'px';
+                            rocket.style.top = startY + (endY - startY) * progress + 'px';
+                        }
+                    }, 20);
+                }, i * 95);
+            }
+        }
+
+        function createBurst(x, y, colors) {
+            const container = document.getElementById('fireworksContainer');
+            for (let i = 0; i < 14; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'firework';
+                particle.style.left = x + 'px';
+                particle.style.top = y + 'px';
+                particle.style.background = colors[Math.floor(Math.random() * colors.length)];
+
+                const angle = (i / 14) * Math.PI * 2;
+                const velocity = 2.8 + Math.random() * 2.4;
+                let px = x;
+                let py = y;
+                let vx = Math.cos(angle) * velocity;
+                let vy = Math.sin(angle) * velocity;
+                let life = 26;
+
+                container.appendChild(particle);
+
+                const interval = setInterval(() => {
+                    life--;
+                    px += vx;
+                    py += vy;
+                    vy += 0.1;
+
+                    particle.style.left = px + 'px';
+                    particle.style.top = py + 'px';
+                    particle.style.opacity = life / 26;
+
+                    if (life <= 0) {
+                        clearInterval(interval);
+                        particle.remove();
+                    }
+                }, 20);
+            }
+        }
+
+        function createConfetti() {
+            const confettiColors = ['red', 'blue', 'pink', 'green', ''];
+            for (let i = 0; i < 42; i++) {
+                const confetti = document.createElement('div');
+                confetti.className = 'confetti ' + confettiColors[Math.floor(Math.random() * confettiColors.length)];
+                confetti.style.left = Math.random() * window.innerWidth + 'px';
+                confetti.style.top = '-10px';
+                confetti.style.animation = `confettiFall ${2 + Math.random()}s ease-out forwards`;
+                document.body.appendChild(confetti);
+                setTimeout(() => confetti.remove(), 3200);
+            }
+        }
+
+        function showEnvelope(name) {
+            const normalizedName = name.toLowerCase();
+            const wishTitle = document.getElementById('wishTitle');
+            const displayName = document.getElementById('displayName');
+            const quoteDisplay = document.getElementById('quoteDisplay');
+            const wishLetter = document.getElementById('wishLetter');
+            const envelopeWrap = document.getElementById('envelopeWrap');
+
+            if (allowedBirthdayNames.has(normalizedName)) {
+                wishTitle.textContent = 'Happy Birthday!';
+                displayName.textContent = name;
+                quoteDisplay.textContent = specialBirthdayBase + "\n\n" + buildSimilarLine(name);
+                envelopeWrap.classList.add('long-message');
+            } else {
+                wishTitle.textContent = 'Special Note';
+                displayName.textContent = '';
+                quoteDisplay.textContent = whistleFallback;
+                envelopeWrap.classList.remove('long-message');
+            }
+
+            document.getElementById('formContainer').style.display = 'none';
+            const revealScene = document.getElementById('revealScene');
+            envelopeWrap.classList.remove('opened', 'punched');
+            revealScene.classList.add('show');
+        }
+
+        function openEnvelope() {
+            if (opened) {
+                return;
+            }
+            opened = true;
+            const envelopeWrap = document.getElementById('envelopeWrap');
+            envelopeWrap.classList.add('punched');
+            setTimeout(() => {
+                envelopeWrap.classList.add('opened');
+            }, 170);
+            createFireworks();
+            createConfetti();
+        }
+
+        document.getElementById('wishesForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const name = document.getElementById('nameInput').value.trim();
+            if (!name) {
+                return;
+            }
+            opened = false;
+            showEnvelope(name);
+        });
+
+        document.getElementById('stampPunch').addEventListener('click', () => {
+            if (opened) {
+                return;
+            }
+            const stamp = document.getElementById('stampPunch');
+            stamp.style.animation = 'stampPunch 0.35s ease';
+            setTimeout(() => {
+                openEnvelope();
+            }, 180);
+        });
+
+        function takeScreenshot() {
+            const target = document.getElementById('wishLetter');
+            const personName = document.getElementById('displayName').textContent.trim() || 'friend';
+            const safeName = personName.replace(/[^a-zA-Z0-9]/g, '-').toLowerCase();
+
+            if (!window.html2canvas) {
+                alert('Screenshot feature is unavailable right now. Please refresh and try again.');
+                return;
+            }
+
+            html2canvas(target, {
+                backgroundColor: null,
+                scale: 2,
+                useCORS: true
+            }).then((canvas) => {
+                const link = document.createElement('a');
+                link.download = `happy-birthday-${safeName}.png`;
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+            }).catch(() => {
+                alert('Unable to capture screenshot. Please try again.');
+            });
+        }
+
+        window.addEventListener('load', () => {
+            setInterval(() => {
+                if (!opened) {
+                    createFireworks();
+                }
+            }, 5500);
+        });
+    </script>
+</body>
+</html>
