@@ -146,7 +146,7 @@
         }
 
         .envelope-wrap {
-            --letter-rise: -45px;
+            --letter-rise: -34px;
             width: 100%;
             position: relative;
             display: flex;
@@ -158,7 +158,7 @@
         }
 
         .envelope-wrap.long-message {
-            --letter-rise: -68px;
+            --letter-rise: -26px;
         }
 
         .stamp-punch {
@@ -315,6 +315,38 @@
             white-space: pre-line;
         }
 
+        .envelope-wrap.long-message .wish-letter {
+            width: min(650px, 94vw);
+            padding: 16px 18px;
+        }
+
+        .envelope-wrap.long-message .birthday-title {
+            margin-top: 2px;
+            font-size: clamp(1.5rem, 4.8vw, 2.3rem);
+        }
+
+        .envelope-wrap.long-message .name-display {
+            margin: 4px 0 8px;
+            font-size: clamp(1.6rem, 5.6vw, 2.4rem);
+        }
+
+        .envelope-wrap.long-message .quote-text {
+            margin: 8px 0 12px;
+            font-size: clamp(0.78rem, 2.4vw, 0.96rem);
+            line-height: 1.34;
+        }
+
+        .envelope-wrap.long-message .celebration-emoji {
+            font-size: clamp(1.5rem, 4.2vw, 2rem);
+            margin: 2px 0;
+        }
+
+        .envelope-wrap.long-message .action-btn {
+            min-width: 188px;
+            padding: 10px 14px;
+            font-size: 0.92rem;
+        }
+
         .action-btn {
             width: auto;
             min-width: 220px;
@@ -403,7 +435,7 @@
             }
 
             .envelope-wrap.long-message {
-                --letter-rise: -52px;
+                --letter-rise: -14px;
             }
 
             .envelope {
@@ -414,6 +446,17 @@
                 min-height: 220px;
                 bottom: 90px;
                 padding: 16px;
+            }
+
+            .envelope-wrap.long-message .wish-letter {
+                bottom: 88px;
+                width: 95vw;
+                padding: 14px 14px;
+            }
+
+            .envelope-wrap.long-message .quote-text {
+                font-size: clamp(0.74rem, 3.2vw, 0.88rem);
+                line-height: 1.3;
             }
         }
     </style>
@@ -461,12 +504,14 @@
         const allowedBirthdayNames = new Set(['keerthi', 'keerthana', 'keerthu']);
 
         const specialBirthdayBase =
-            "Wishing you a birthday, Keerthu, so sweet and full of love,\n" +
-            "That it melts away every worry and lights up your heart.\n" +
-            "You have a way of melting hearts just by being you,\n" +
-            "And I hope this year brings you happiness, deep and comforting.\n" +
-            "Happy Birthday, Keerthuma, may your day be truly beautiful,\n" +
-            "As beautiful as the smile you bring to others.";
+            "Happy birthday Keerthu ma...🪷\n" +
+            "I know I may have hurt you a lot, and I'm really sorry for the times I let you down.\n" +
+            "My carelessness doesn't mean I care any less.\n" +
+            "In fact, my caring for you is far more than the hurt I caused.\n" +
+            "Even when I fail to show it right, you matter so much to me.\n" +
+            "Wishing u happiest b'day and peace 🕊️ be there with u ever, always wishing u an eternal life\n" +
+            "On your day, I just want you to feel loved, happy, and special, because you truly deserve all the joy in the world. Sorry for my careless ways, and thank you for still being in my life.\n" +
+            "Happy birthday once again, with all my feelings, stay wow and awesome .......❤️💐";
 
         const whistleFallback =
             "\u201cWith just a puff of air, a whistle can guide, warn, or call.\u201d\n" +
@@ -474,13 +519,6 @@
             "Take a correct decision";
 
         let opened = false;
-
-        function buildSimilarLine(name) {
-            return (
-                name + ", your gentle heart melts worries away,\n" +
-                "and may this year hold peace, love, and comforting joy for you."
-            );
-        }
 
         function createFireworks() {
             const container = document.getElementById('fireworksContainer');
@@ -571,13 +609,12 @@
             const wishTitle = document.getElementById('wishTitle');
             const displayName = document.getElementById('displayName');
             const quoteDisplay = document.getElementById('quoteDisplay');
-            const wishLetter = document.getElementById('wishLetter');
             const envelopeWrap = document.getElementById('envelopeWrap');
 
             if (allowedBirthdayNames.has(normalizedName)) {
                 wishTitle.textContent = 'Happy Birthday!';
                 displayName.textContent = name;
-                quoteDisplay.textContent = specialBirthdayBase + "\n\n" + buildSimilarLine(name);
+                quoteDisplay.textContent = specialBirthdayBase;
                 envelopeWrap.classList.add('long-message');
             } else {
                 wishTitle.textContent = 'Special Note';
